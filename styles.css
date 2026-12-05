@@ -1133,19 +1133,87 @@ section {
    ========================================================================== */
 .rsvp {
   position: relative; /* ancla al .section-divider que se apoya en su borde superior */
-  /* --color-fondo-secundario: alterna con .gifts (ahora --color-fondo,
-     corrido por la sección "Agendar evento" insertada más arriba), para
-     que el separador entre ambas corte entre dos tonos distintos. */
+  /* Fallback si la foto no carga. La foto de .rsvp__bg reemplaza este
+     fondo liso y corta igual de claro contra .gifts (--color-fondo) y
+     contra el footer verde. */
   background-color: var(--color-fondo-secundario);
   text-align: center;
+  /* Sin overflow: hidden a propósito: el .section-divider sobresale media
+     altura por encima de la sección y quedaría recortado. El recorte de la
+     foto lo hace .rsvp__bg con clip-path. */
+}
+
+/* Fondo fotográfico "de ventana": la foto queda fija al viewport y solo se
+   ve dentro de RSVP. No usamos background-attachment: fixed porque iOS
+   Safari lo ignora. En su lugar, esta capa recorta con clip-path (que, a
+   diferencia de overflow: hidden, sí recorta a los descendientes con
+   position: fixed) y adentro un ::before fijo al viewport lleva la foto.
+   Funciona mientras ningún ancestro de .rsvp tenga transform/filter/
+   will-change (crearían un containing block y el fixed dejaría de ser
+   relativo al viewport). */
+.rsvp__bg {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0);
+  pointer-events: none;
+}
+
+.rsvp__bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  /* Mobile: 8% para que entren las caras (el viewport angosto recorta
+     mucho a los costados y "cover" amplía la foto). En 768px+ pasa a 20%. */
+  background: url('assets/img/LyS_fotografiaPro.JPG') center 8% / cover no-repeat;
+  /* Capa propia de composición: evita repintar la foto en cada scroll. */
+  will-change: transform;
+}
+
+/* Overlay oscuro sobre la foto. Va después del ::before, así que pinta
+   por encima. */
+.rsvp__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: rgba(63, 58, 52, 0.75);
+}
+
+@media (min-width: 768px) {
+  .rsvp__bg::before {
+    background-position: center 20%;
+  }
+}
+
+/* Sin animaciones: foto estática dentro de la sección, sin efecto fijo. */
+@media (prefers-reduced-motion: reduce) {
+  .rsvp__bg::before {
+    position: absolute;
+    will-change: auto;
+  }
+}
+
+/* Tarjeta clara sobre la foto: todo el contenido (título, textos, aviso,
+   formulario y mensaje de éxito) se lee con sus colores de siempre. */
+.rsvp-card {
+  position: relative;
+  z-index: 1; /* sobre .rsvp__bg; el .section-divider (z-index 2) queda arriba */
+  max-width: 32rem;
+  padding: 2.25rem 1.25rem;
+  border-radius: 16px;
+  background: rgba(247, 243, 236, 0.95); /* --color-fondo al 95% */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+@media (min-width: 768px) {
+  .rsvp-card {
+    padding: 3rem 2.75rem;
+  }
 }
 
 .rsvp-reminder {
-  /* --color-fondo (no -secundario): la sección .rsvp ya usa
-     --color-fondo-secundario de fondo, así que este es el tono que
-     contrasta contra ella — mismo criterio que .dresscode__notice o
-     .gift-field en sus respectivas secciones. */
-  background: var(--color-fondo);
+  /* --color-fondo-secundario: ahora vive dentro de .rsvp-card (que es
+     --color-fondo), así que este es el tono que contrasta contra ella. */
+  background: var(--color-fondo-secundario);
   border: 1px solid var(--color-acento);
   border-radius: 12px;
   padding: 1rem 1.25rem;
